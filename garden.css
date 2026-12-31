@@ -1,0 +1,42 @@
+
+#atlas:has(#garden[aria-pressed=true]){padding-top:42px;background:radial-gradient(ellipse at 40% 66%,#0f222c,transparent 65%);position:relative}
+#atlas:has(#garden[aria-pressed=true]) .atlasTools{position:absolute;right:var(--pad);top:94px;border:none;padding:0}
+.courseControls{display:flex;align-items:center;gap:30px;padding:10px 0;border-block:1px solid var(--line)}
+.courseControls label{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:14px}
+#fieldwork select{appearance:auto;width:auto;border:none;padding:7px 0;font-size:14px}
+#fieldwork #theme{max-width:245px}
+#traceMap{margin-left:auto}
+.field{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(280px,1fr);align-items:center;gap:3vw;margin:14px 0 0}
+.cluster{position:relative;height:clamp(420px,55svh,760px)}
+#canopy{touch-action:pan-y}
+.browse{border-left:1px solid var(--line);padding:2px 0 2px 2.4vw;min-width:0}
+#fieldwork #catalogue,#specimen select{border-bottom:1px solid var(--line);width:100%;white-space:nowrap;text-overflow:ellipsis}
+#specimen .folio{margin:24px 0 16px;color:var(--light)}
+#specimen h3{font-size:clamp(30px,2.7vw,48px);line-height:1.02;text-wrap:pretty}
+#specimen p{font-size:14px;line-height:1.6;margin:10px 0 16px;color:#bac5ce}
+#specimen strong{font-size:14px}
+#specimen .sequence{margin:5px 0 21px}
+#specimen button{font-size:13px;height:42px}
+@media(max-width:1000px){
+ #atlas:has(#garden[aria-pressed=true]) .atlasTools{position:static;margin:0 0 12px}
+ .courseControls{gap:14px;flex-wrap:wrap}
+ .field{display:block}.browse{padding:0 0 0 15px}
+ .cluster{height:480px}
+ #specimen h3{font-size:32px}
+}
+@media(max-width:650px){
+ .courseControls{gap:5px 16px}.courseControls label:first-child{width:100%;justify-content:space-between}
+ #fieldwork #theme{max-width:63%}
+ #fieldwork select,.courseControls label,.courseControls button{font-size:12px}
+ .cluster{height:402px}#canopy{touch-action:none}
+ #atlas:has(#garden[aria-pressed=true]) .atlas-heading h2{font-size:47px}
+ .choice{width:100%;justify-content:space-around}
+ .choice button{flex:1}
+ #fieldwork.closeup .cluster{height:336px}
+ .browse{margin-top:10px}
+}
+
+#atlas [hidden]{display:none}
+#atlas:has(#garden[aria-pressed=true]) .atlas-heading p{max-width:1000px}
+@media(min-width:901px) and (max-width:1190px){#atlas:has(#garden[aria-pressed=true]) .atlasTools{top:70px}}
+@media(max-width:700px){#atlas .atlasTools .choice{width:100%}}

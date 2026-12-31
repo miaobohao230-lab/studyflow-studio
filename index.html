@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d13">
+<meta name="description" content="Explore a live production line, bend light and trace missing prerequisites. Custom interactive courseware for universities and learning designers.">
+<title>StudyFlow | Interactive Learning Design Studio</title>
+<link rel="icon" href="data:,">
+<!-- preview -->
+<script>if(new URLSearchParams(location.search).has('brand'))document.documentElement.classList.add('client');</script>
+<!-- end preview -->
+<link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="line.css"><!-- extras --><link rel="stylesheet" href="garden.css"><!-- end extras -->
+</head>
+<body>
+<header>
+<a class="brand" href="#factory" aria-label="StudyFlow Interactive Learning Design Studio"><i class="mark" aria-hidden="true"><b></b><b></b><b></b></i><strong>StudyFlow</strong><span>Interactive Learning<br>Design Studio</span></a>
+<!-- navigation -->
+<nav id="navigation"><a href="#factory" class="current">Factory Lab</a><a href="#optics">Optics Lab</a><a href="#atlas">Concept Atlas</a></nav>
+<a href="#contact" class="outline touch">Get in touch <i data-icon="arrow-up-right"></i></a>
+<button class="menu" aria-label="Toggle navigation" aria-controls="navigation" aria-expanded="false"><i data-icon="menu-2"></i></button>
+<!-- end navigation -->
+</header>
+<main>
+<section id="factory" aria-label="Micro-Factory Bottleneck Lab">
+<!-- motto -->
+<p class="motto">We make the hardest part of your course the most memorable.</p>
+<!-- end motto -->
+<div class="spotlight"><div class="headline">
+<div class="folio"><em>01</em> Micro-Factory <br>Bottleneck Lab</div>
+<h1>Can you <i>double production</i> without buying another machine?</h1>
+<!-- personal -->
+<button id="personal" class="outline">Make it yours <i data-icon="arrow-up-right"></i></button>
+<!-- end personal -->
+</div>
+<div class="set">
+<div id="model" aria-label="Live production line. Select a station to inspect it.">
+<div id="lens">
+<img id="machine" src="machine.png" width="1672" height="941" alt="" draggable="false" fetchpriority="high">
+<canvas id="lowlight"></canvas><canvas id="objects" aria-label="Articulated robot, machined parts and moving packages"></canvas>
+<canvas id="line" aria-label="CNC cutter, conveyor queue and inspection laser"></canvas></div>
+</div>
+<div id="cameras" aria-label="Station close-ups">
+<button data-view="-1" aria-pressed="true">Line view</button>
+<button data-view="0"><i>01</i> Cutting</button>
+<button data-view="1"><i>02</i> Assembly</button>
+<button data-view="2" id="inspectionLabel"><i>03</i> Inspection</button>
+<button data-view="3"><i>04</i> Packaging</button>
+<button id="freeze" aria-pressed="false">Pause</button>
+</div>
+</div></div>
+<div class="console">
+<div class="knob"><div class="value"><label for="cut">Cutting speed</label><output for="cut" id="cutSpeed"></output></div><input type="range" id="cut" min="60" max="240" step="10" value="60"><div class="ends"><span>60</span><span>240 units/hr</span></div></div>
+<div class="knob"><div class="value"><label for="inspect">Inspection speed</label><output for="inspect" id="inspectSpeed"></output></div><input type="range" id="inspect" min="60" max="120" step="5" value="60"><div class="ends"><span>60</span><span>120 units/hr</span></div></div>
+<div class="readout"><span>Shipped · <output id="shipped">0</output></span><div><output id="rate">0</output> units/hr</div><small>Last 3 min</small></div>
+<div class="readout queue"><span>Inspection buffer</span><div id="heat"></div><div><output id="backlog">0 / 5</output> <strong id="condition">Clear</strong></div></div>
+<div class="log"><button id="save" class="primary"><i data-icon="plus"></i> Log Trial</button><button id="book">Journal &amp; quiz <small id="trials">0</small><i data-icon="arrow-right"></i></button></div>
+</div>
+<div class="linetools">
+<button id="feed" aria-pressed="false">Hold feed</button>
+<button id="halt" aria-pressed="false">Stop inspection</button>
+<button id="pace" aria-pressed="false">Slow motion</button>
+<button id="ids" aria-pressed="false">Show IDs</button>
+<button id="follow">Track next part</button>
+<output id="elapsed"></output>
+</div>
+<div id="tracking" hidden><button id="trackInfo"></button><button id="untrack" aria-label="End tracking"><i data-icon="x"></i></button></div>
+<div class="advice"><b aria-hidden="true"></b><span id="tip" role="status">Try increasing cutting speed. Watch what happens before inspection.</span><button id="balance">Match at 120</button><button id="restart" aria-label="Restart with an empty line" title="Restart with an empty line"><i data-icon="refresh"></i></button></div>
+<div id="message" role="status"></div>
+<dialog id="journal" aria-labelledby="journalTitle">
+<div class="journalbar"><h2 id="journalTitle">Lab journal</h2><button id="close" aria-label="Close journal"><i data-icon="x"></i></button></div>
+<div class="pages">
+<div class="folio">01 / Compare</div>
+<div class="value"><h3>Your trials</h3><button id="clear">Clear</button></div><div id="records"></div>
+<p>The buffer has five pallet positions between the robot and the scanner. An occupied position can be moving or waiting. When all five fill, the robot waits and the cutter can finish its current job only as far as the transfer conveyor allows.</p>
+<p>Assembly can handle up to 240 units/hr and packaging 120. Matching both sliders at 120 stabilises the flow. To clear an existing backlog, hold the feed or set cutting below inspection, then resume at matched rates.</p>
+<p>Only a sealed carton crossing the exit counts. Throughput counts departures over the last three simulated minutes and multiplies by 20. One extra departure changes the reading by 20 units/hr. After an empty restart, the time before startup counts as zero output.</p>
+<p>The initial line has already run for six minutes and 26 seconds. Use restart for an empty line. The clock runs at 20× or 5× and stops when the lab is out of view.</p>
+<div class="folio">02 / Trace</div>
+<h3>Part history</h3><select id="serial" aria-label="Inspect part history"></select>
+<div id="route"></div><button id="watch" class="link">Track on the line <i data-icon="arrow-right"></i></button>
+<p id="balanceSheet"></p>
+<div id="question">
+<div class="folio">03 / Verify</div>
+<h3>Cutting runs at 180 units per hour. Inspection handles 60. Which decision doubles output?</h3>
+<button data-answer="a">Raise cutting speed to 240 units per hour.</button>
+<button data-answer="b">Shorten the inspection cycle so it handles 120 units per hour.</button>
+<button data-answer="c">Double the space for work waiting at inspection.</button>
+<p role="status" id="feedback"></p>
+<div id="telemetry"><strong>SCORM 1.2 Telemetry Pulse</strong><output id="signal"></output></div>
+</div></div></dialog>
+</section>
+<!-- portfolio -->
+<dialog id="custom" aria-labelledby="customTitle">
+<div class="journalbar"><h2 id="customTitle">Make it yours.</h2><button id="leave" aria-label="Close branding"><i data-icon="x"></i></button></div>
+<div class="pages">
+<div class="folio">01 / Share a branded lab</div>
+<label for="agency">Company name</label><input id="agency" maxlength="45" placeholder="Your studio" autocomplete="off">
+<label for="hex">Brand colour</label><div class="swatch"><input id="tint" type="color" value="#ff8056" aria-label="Select brand colour"><input type="text" id="hex" maxlength="7" value="#ff8056" spellcheck="false"></div>
+<label for="url">Share link</label><input id="url" readonly>
+<button id="share" class="primary">Copy link <i data-icon="copy"></i></button><button id="undo">Reset</button>
+<p id="shareStatus" role="status"></p>
+<p>The link includes your name and colour only. Share it from a hosted copy of this site.</p>
+<div class="folio">02 / Present locally</div>
+<label class="outline upload">Add logo &amp; present <i data-icon="arrow-up-right"></i><input id="upload" type="file" accept="image/png,image/svg+xml,.png,.svg"></label>
+<p>PNG or SVG. Your logo stays on this device. Press Escape to exit the pitch.</p>
+<p id="uploadStatus" role="status"></p>
+<p>Need your logo in an offline SCORM test package for a client? Email <a class="link" href="mailto:miaobohao230@gmail.com?subject=Branded%20SCORM%20sample">miaobohao230@gmail.com</a> for free packaging within 24 hours.</p>
+</div></dialog>
+<button id="exitPitch" class="outline">Exit pitch <i data-icon="x"></i></button>
+<div class="editorial"><div class="folio">Learning Instruments</div><h2>What if learners could <i>test the idea?</i></h2><p>From production lines to light waves, we turn the concepts learners struggle with into experiments they can run themselves.</p></div>
+<section id="optics" aria-label="3D Optical Refraction and Total Internal Reflection Lab">
+<div class="bench">
+<div class="intro">
+<div class="folio"><em>02</em> Optical physics</div>
+<h2 class="lens">Bending<br> <i>light<span>.</span></i></h2>
+<p>When does glass become a mirror? Tilt the beam to find the critical angle.</p>
+<div class="law">n₁ sin θ₁ = n₂ sin θ₂</div>
+</div>
+<div class="instrument">
+<div class="scene" id="scene" tabindex="0" role="group" aria-label="3D lab. Drag or use arrow keys to orbit. Pinch or use plus and minus to zoom.">
+<canvas id="solid"></canvas><canvas id="guides"></canvas>
+</div>
+<div class="modes" aria-label="Optics view"><button id="block" aria-pressed="true">Refraction</button><button id="fiber" aria-pressed="false">Optical Fiber Core</button></div>
+<div class="viewtools"><button id="out" aria-label="Zoom out"><i data-icon="minus"></i></button><button id="in" aria-label="Zoom in"><i data-icon="plus"></i></button><button id="reset" aria-label="Reset view"><i data-icon="refresh"></i></button></div>
+<div class="hint"><i data-icon="rotate-3d"></i> Drag to rotate <span class="dot"></span> <span id="zoomHint">Scroll to zoom</span></div>
+<div id="rayState" aria-live="polite"></div>
+</div>
+<div class="controls">
+<div class="value"><label for="angle">Angle of incidence</label><output for="angle" id="degrees"></output></div>
+<div class="slide"><input type="range" min="0" max="89" value="34" step="0.1" id="angle"><div class="ticks"></div></div>
+<div class="ends"><span>0°</span><span>45°</span><span>89°</span></div>
+<div class="pair">
+<label><span id="from">Incident medium</span><span class="select"><select id="source" aria-labelledby="from"></select><i data-icon="chevron-down"></i></span></label>
+<i data-icon="arrow-right"></i>
+<label><span id="to">Exit medium</span><span class="select"><select id="target" aria-labelledby="to"></select><i data-icon="chevron-down"></i></span></label>
+</div>
+</div>
+</div>
+<div class="metrics">
+<div><span>Refraction angle</span><strong id="theta"></strong></div>
+<div><span>Critical angle</span><strong id="critical"></strong></div>
+<div><span>Reflected power</span><strong id="reflection"></strong></div>
+<div><span>Transmitted power</span><strong id="transmission"></strong></div>
+<p>Angles are measured from the normal. Power is calculated for unpolarised light.</p>
+</div>
+</section>
+<section id="atlas">
+<div class="atlas-heading"><div class="folio"><em>03</em> Diagnostic Concept Atlas</div>
+<h2>A living <i>syllabus.</i></h2>
+<p id="atlasLead">Drag a node. Choose a red star to trace a sample learner’s missing prerequisite.</p></div>
+<div class="atlasTools"><div class="choice"><button id="garden" aria-pressed="true">Horticulture</button><button id="operations" aria-pressed="false">Factory</button><button id="physics" aria-pressed="false">Optics</button></div>
+<label>Learning goal <select id="goal"></select></label><button class="link" id="trouble">Trace struggling node <i data-icon="arrow-right"></i></button></div>
+<div id="fieldwork">
+<div class="courseControls">
+<label>Learning goal<select id="theme"></select></label>
+<label>View<select id="facet"></select></label>
+<button class="link" id="traceMap">Trace missing skill</button>
+<button id="resetMap" hidden>Reset</button>
+</div>
+<div class="field">
+<div class="cluster"><canvas id="canopy" aria-label="Four course dimensions and their combined knowledge graph"></canvas></div>
+<div class="browse"><select id="catalogue" aria-label="Browse horticulture topics"></select><aside id="specimen" aria-live="polite"></aside></div>
+</div>
+</div>
+<div class="cosmos" hidden>
+<div class="sky" id="sky"><canvas id="stars" aria-label="An interactive map of course prerequisites"></canvas><div id="nodes"></div><div class="key"></div></div>
+<aside id="detail" aria-live="polite"></aside>
+</div>
+</section>
+<footer id="contact">
+<div class="promise"><div><div class="folio">Interactive Learning Design Studio</div>
+<h2>Send us your <i>hardest slide.</i></h2>
+<p>Signed a complex deadline your Storyline team can't build—or need a showstopping pitch prototype?</p><p>After a quick scope check, we'll build one working interactive mechanic in 24 hours. No sales call required.</p></div>
+<div class="mail"><a href="mailto:miaobohao230@gmail.com?subject=Playable%20prototype%20request">miaobohao230@gmail.com <i data-icon="arrow-up-right"></i></a><button id="copy" aria-label="Copy email address"><i data-icon="copy"></i></button><output role="status"></output></div></div>
+<div class="production">
+<ul><li>SCORM 1.2 / 2004 &amp; Rise/Storyline Ready</li><li>Zero student PII</li><li>Offline &amp; air-gapped ready</li><li>Full Project Source Handover (Reusable Engine IP Retained)</li></ul>
+<a id="download" class="primary" href="downloads/StudyFlow_Factory_Bottleneck_SCORM12.zip" download><i data-icon="download"></i> Download Factory Lab <small>SCORM 1.2 ZIP</small></a>
+</div>
+<a class="pilot" href="mailto:miaobohao230@gmail.com?subject=Institutional%20pilot">Institutional Pilots (HK / SG / APAC): Full On-Premise AI Smart Courseware OS — Syllabus-Grounded Knowledge Graphs, Dual-Screen Live Podium, Assessment AI Lockout &amp; OBE Evidence Export. <i data-icon="arrow-up-right"></i></a>
+<div class="end"><span>StudyFlow Interactive Studio · Dalian Huaxianque Software Technology Co., Ltd.</span><a href="#factory">Back to the lab <i data-icon="arrow-up"></i></a></div>
+</footer>
+<!-- end portfolio -->
+</main>
+<script src="symbols.js"></script><script src="three.min.js"></script><script src="line.js"></script><script src="robot.js"></script><script src="factory.js"></script>
+<script src="pitch.js"></script><script src="glass.js"></script><script src="optics.js"></script>
+<script src="exhibits.js"></script><script src="hort.js"></script><script src="garden.js"></script>
+</body></html>
