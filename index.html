@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090d13">
-<meta name="description" content="Explore a live production line, bend light and trace missing prerequisites. Custom interactive courseware for universities and learning designers.">
+<meta name="description" content="Explore a live production line, dissect a Swiss mechanical watch, bend light and trace missing prerequisites. Custom interactive courseware for universities and learning designers.">
 <title>StudyFlow | Interactive Learning Design Studio</title>
 <link rel="icon" href="data:,">
 <!-- preview -->
@@ -16,7 +16,7 @@
 <header>
 <a class="brand" href="#factory" aria-label="StudyFlow Interactive Learning Design Studio"><i class="mark" aria-hidden="true"><b></b><b></b><b></b></i><strong>StudyFlow</strong><span>Interactive Learning<br>Design Studio</span></a>
 <!-- navigation -->
-<nav id="navigation"><a href="#factory" class="current">Factory Lab</a><a href="#optics">Optics Lab</a><a href="#atlas">Concept Atlas</a></nav>
+<nav id="navigation"><a href="#factory" class="current">Factory Lab</a><a href="#horology">Horology Lab</a><a href="#optics">Optics Lab</a><a href="#atlas">Concept Atlas</a></nav>
 <a href="#contact" class="outline touch">Get in touch <i data-icon="arrow-up-right"></i></a>
 <button class="menu" aria-label="Toggle navigation" aria-controls="navigation" aria-expanded="false"><i data-icon="menu-2"></i></button>
 <!-- end navigation -->
@@ -28,7 +28,21 @@
 <!-- end motto -->
 <div class="spotlight"><div class="headline">
 <div class="folio"><em>01</em> Micro-Factory <br>Bottleneck Lab</div>
-<h1>Can you <i>double production</i> without buying another machine?</h1>
+<div class="line-lesson">
+<h1><span id="lineLead">Can you </span><i id="lineFocus">double production</i><span id="lineTail"> without buying another machine?</span></h1>
+<p id="tip" role="status" aria-atomic="true">Speed up cutting and watch the queue before inspection. Do more boxes leave the line?</p>
+</div>
+<figure class="flow-trend">
+<figcaption><b>Throughput</b> <span>units/hr</span><small>Last 6 min</small></figcaption>
+<svg id="flowPlot" viewBox="0 0 324 93" preserveAspectRatio="none" role="img" aria-label="Hourly shipping rate over the last six simulated minutes">
+<defs><linearGradient id="rateWash" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".24"/><stop offset="1" stop-color="currentColor" stop-opacity=".015"/></linearGradient></defs>
+<path class="guides" d="M32 9H316M32 46H316M32 83H316"/>
+<g class="tickLabels"><text y="13">120</text><text y="50">60</text><text y="87">0</text></g>
+<path id="rateArea" fill="url(#rateWash)"/>
+<path id="rateTrail" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" fill="none"/>
+<g id="rateDot" fill="currentColor" transform="translate(316 83)"><circle r="7.5" opacity=".18"/><circle r="3.5"/></g>
+</svg>
+</figure>
 <!-- personal -->
 <button id="personal" class="outline">Make it yours <i data-icon="arrow-up-right"></i></button>
 <!-- end personal -->
@@ -52,9 +66,14 @@
 <div class="console">
 <div class="knob"><div class="value"><label for="cut">Cutting speed</label><output for="cut" id="cutSpeed"></output></div><input type="range" id="cut" min="60" max="240" step="10" value="60"><div class="ends"><span>60</span><span>240 units/hr</span></div></div>
 <div class="knob"><div class="value"><label for="inspect">Inspection speed</label><output for="inspect" id="inspectSpeed"></output></div><input type="range" id="inspect" min="60" max="120" step="5" value="60"><div class="ends"><span>60</span><span>120 units/hr</span></div></div>
-<div class="readout"><span>Shipped · <output id="shipped">0</output></span><div><output id="rate">0</output> units/hr</div><small>Last 3 min</small></div>
+<div class="readout rate-readout"><span>Throughput</span><div><output id="rate">0</output> units/hr</div><small>3-min rolling rate</small></div>
 <div class="readout queue"><span>Inspection buffer</span><div id="heat"></div><div><output id="backlog">0 / 5</output> <strong id="condition">Clear</strong></div></div>
-<div class="log"><button id="save" class="primary"><i data-icon="plus"></i> Log Trial</button><button id="book">Journal &amp; quiz <small id="trials">0</small><i data-icon="arrow-right"></i></button></div>
+<div class="readout totals" role="group" aria-label="Loaded units equal shipped units plus work in process">
+<div><span>Loaded</span> <output id="loaded">0</output></div>
+<div><span>Shipped</span> <output id="shipped" aria-label="Total units shipped">0</output></div>
+<div><span>In process</span> <output id="inLine" aria-label="Units on the line">0</output></div>
+</div>
+<div class="log"><button id="save" class="primary"><i data-icon="plus"></i> Log Trial</button><button id="book" disabled>Journal &amp; quiz <small id="trials">0</small><i data-icon="arrow-right"></i></button></div>
 </div>
 <div class="linetools">
 <button id="feed" aria-pressed="false">Hold feed</button>
@@ -62,10 +81,10 @@
 <button id="pace" aria-pressed="false">Slow motion</button>
 <button id="ids" aria-pressed="false">Show IDs</button>
 <button id="follow">Track next part</button>
-<output id="elapsed"></output>
+<div class="advice"><b aria-hidden="true"></b><span id="lineStatus">Running</span><output id="elapsed"></output></div>
+<div class="line-actions"><button id="balance">Match at 120</button><button id="restart" aria-label="Restart with an empty line" title="Restart with an empty line"><i data-icon="refresh"></i></button></div>
 </div>
 <div id="tracking" hidden><button id="trackInfo"></button><button id="untrack" aria-label="End tracking"><i data-icon="x"></i></button></div>
-<div class="advice"><b aria-hidden="true"></b><span id="tip" role="status">Try increasing cutting speed. Watch what happens before inspection.</span><button id="balance">Match at 120</button><button id="restart" aria-label="Restart with an empty line" title="Restart with an empty line"><i data-icon="refresh"></i></button></div>
 <div id="message" role="status"></div>
 <dialog id="journal" aria-labelledby="journalTitle">
 <div class="journalbar"><h2 id="journalTitle">Lab journal</h2><button id="close" aria-label="Close journal"><i data-icon="x"></i></button></div>
@@ -75,6 +94,7 @@
 <p>The buffer has five pallet positions between the robot and the scanner. An occupied position can be moving or waiting. When all five fill, the robot waits and the cutter can finish its current job only as far as the transfer conveyor allows.</p>
 <p>Assembly can handle up to 240 units/hr and packaging 120. Matching both sliders at 120 stabilises the flow. To clear an existing backlog, hold the feed or set cutting below inspection, then resume at matched rates.</p>
 <p>Only a sealed carton crossing the exit counts. Throughput counts departures over the last three simulated minutes and multiplies by 20. One extra departure changes the reading by 20 units/hr. After an empty restart, the time before startup counts as zero output.</p>
+<p>The chart shows six simulated minutes of rolling throughput. WIP means work in process. In process counts every unit from loading until it leaves the line, including sealed cartons at the exit.</p>
 <p>The initial line has already run for six minutes and 26 seconds. Use restart for an empty line. The clock runs at 20× or 5× and stops when the lab is out of view.</p>
 <div class="folio">02 / Trace</div>
 <h3>Part history</h3><select id="serial" aria-label="Inspect part history"></select>
@@ -108,11 +128,31 @@
 <p>Need your logo in an offline SCORM test package for a client? Email <a class="link" href="mailto:miaobohao230@gmail.com?subject=Branded%20SCORM%20sample">miaobohao230@gmail.com</a> for free packaging within 24 hours.</p>
 </div></dialog>
 <button id="exitPitch" class="outline">Exit pitch <i data-icon="x"></i></button>
-<div class="editorial"><div class="folio">Learning Instruments</div><h2>What if learners could <i>test the idea?</i></h2><p>From production lines to light waves, we turn the concepts learners struggle with into experiments they can run themselves.</p></div>
+<div class="editorial"><div class="folio">Learning Instruments</div><h2>What if learners could <i>test the idea?</i></h2><p>From production lines and Swiss mechanical calibres to light waves, we turn the concepts learners struggle with into experiments they can run themselves.</p></div>
+<section id="horology" aria-label="3D Swiss Mechanical Watch and Lever Escapement Lab">
+<div class="horology-head">
+<div>
+<div class="folio"><em>02</em> Precision horology</div>
+<h2>Inside a <i>Swiss calibre.</i></h2>
+<p>Strip all 34 movement parts along the assembly axis, click any wheel or bridge to inspect its role, trace torque across six gear pairs, or vary inertia and hairspring stiffness in real time.</p>
+</div>
+<a class="outline" href="watch/index.html" target="_blank" rel="noopener">Open fullscreen <i data-icon="arrow-up-right"></i></a>
+</div>
+<div class="horology-stage">
+<iframe id="watchFrame" src="watch/index.html?embed=1" title="Interactive 3D Swiss Mechanical Watch and Lever Escapement Lab" allow="fullscreen" loading="lazy"></iframe>
+</div>
+<div class="metrics horology-metrics">
+<div><span>Escapement</span><strong>Swiss Lever</strong></div>
+<div><span>Nominal rate</span><strong>18,000 <i>vph</i></strong></div>
+<div><span>Exploded calibre</span><strong>34 parts</strong></div>
+<div><span>Physics engine</span><strong>Real-time</strong></div>
+<p>Procedural Three.js kinematics, exact pallet-to-tooth contact, WebAudio ticking and zero external CDN assets.</p>
+</div>
+</section>
 <section id="optics" aria-label="3D Optical Refraction and Total Internal Reflection Lab">
 <div class="bench">
 <div class="intro">
-<div class="folio"><em>02</em> Optical physics</div>
+<div class="folio"><em>03</em> Optical physics</div>
 <h2 class="lens">Bending<br> <i>light<span>.</span></i></h2>
 <p>When does glass become a mirror? Tilt the beam to find the critical angle.</p>
 <div class="law">n₁ sin θ₁ = n₂ sin θ₂</div>
@@ -146,7 +186,7 @@
 </div>
 </section>
 <section id="atlas">
-<div class="atlas-heading"><div class="folio"><em>03</em> Diagnostic Concept Atlas</div>
+<div class="atlas-heading"><div class="folio"><em>04</em> Diagnostic Concept Atlas</div>
 <h2>A living <i>syllabus.</i></h2>
 <p id="atlasLead">Drag a node. Choose a red star to trace a sample learner’s missing prerequisite.</p></div>
 <div class="atlasTools"><div class="choice"><button id="garden" aria-pressed="true">Horticulture</button><button id="operations" aria-pressed="false">Factory</button><button id="physics" aria-pressed="false">Optics</button></div>

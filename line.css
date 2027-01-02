@@ -3,7 +3,7 @@
 #shipped{color:var(--ink);font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
 #factory #rate{font-size:41px;line-height:1.03}
 #factory .queue{min-width:155px}
-#factory #heat{gap:5px}#factory #heat i{flex:1;transition:background .2s}
+#factory #heat{gap:5px}#factory #heat i{flex:1;transition:none}
 #factory .advice{margin-top:1px}
 .linetools,#tracking{display:flex;align-items:center;gap:clamp(14px,2vw,36px);padding:6px 0}
 .linetools button,#tracking button{color:#c9d3db;font-size:13px;min-height:34px}
@@ -33,3 +33,157 @@
  #records th,#records td{font-size:11px}
 }
 @media(max-width:360px){.linetools button,#elapsed{font-size:10px}}
+
+/* Factory teaching rail and live measurements */
+#factory{--mint:#7be5ca}
+.line-lesson{width:100%;display:flex;flex-direction:column;justify-content:center}
+#factory .line-lesson h1{max-width:none;text-wrap:balance;font-size:inherit}
+#factory .line-lesson #tip{font:500 clamp(13px,1.02vw,17px)/1.48 Manrope,Arial,sans-serif;color:#b7c1ca;margin:14px 0 0;max-width:40ch}
+.line-lesson[data-tone=success] i{color:var(--mint)}
+.line-lesson[data-tone=alarm] i{color:#ff8978}
+.flow-trend{margin:0;width:100%;color:var(--mint)}
+.flow-trend figcaption{display:flex;align-items:baseline;gap:7px;font-size:13px;color:#ebeeef;line-height:1.5}
+.flow-trend figcaption b{font-weight:650}
+.flow-trend figcaption :is(span,small){color:#a5b4c0;font:12px var(--mono)}
+.flow-trend figcaption small{margin-left:auto}
+#flowPlot{display:block;width:100%;overflow:visible;margin-top:6px}
+#flowPlot .guides{fill:none;stroke:#c1d6e3;opacity:.21;stroke-dasharray:3 5;vector-effect:non-scaling-stroke}
+#flowPlot .tickLabels{font:12px var(--mono);fill:#a6b6c4}
+#factory .readout.totals{display:grid;gap:2px;align-content:center}
+#factory .totals div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;color:#c2cbd6;font-size:13px}
+#factory .totals output{font:700 18px/1.36 Manrope,Arial,sans-serif;font-variant-numeric:tabular-nums;color:#f2f5f7}
+#factory .rate-readout{min-width:118px}
+#factory .rate-readout>div{gap:7px}
+#factory .queue{min-width:128px}
+#factory .advice{margin:0 0 0 auto;gap:9px;font-size:13px;white-space:nowrap}
+#factory .line-actions{display:flex;align-items:center;gap:12px}
+#factory .linetools{column-gap:clamp(17px,2vw,39px)}
+#factory #elapsed{margin-left:9px}
+#factory #balance{height:36px}
+#factory .advice b{background:var(--mint);box-shadow:0 0 9px #77ffd844}
+#factory.alarm .advice b{background:#ff7566;box-shadow:0 0 9px #ff756655}
+#lineStatus{color:#f0f1ec;font-weight:650}
+#records th,#records td{padding-inline:4px}
+@media(min-width:901px){
+ .spotlight{padding:13px 0 18px}
+ .headline{padding:0 7% 0 0;align-self:stretch;justify-content:center;gap:clamp(14px,1.45vw,25px)}
+ .headline .folio,#factory #personal{margin:0}
+ .line-lesson{font-size:clamp(32px,3vw,52px);min-height:calc(4.9em + 65px)}
+ .line-lesson:not([data-lesson=intro]) h1 i{margin-top:.03em}
+ #factory .line-lesson h1 i{display:block;font-size:1.035em}
+ #factory .line-lesson[data-lesson=intro] i{white-space:nowrap;font-size:.96em}
+ #factory .line-lesson h1{line-height:1.045}
+ .flow-trend{max-width:375px}
+}
+@media(min-width:1001px){
+ #factory .console{gap:clamp(20px,2.65vw,55px);grid-template-columns:minmax(140px,1fr) minmax(140px,1fr) .72fr .8fr .74fr auto}
+ #factory .readout{padding-left:clamp(17px,2vw,38px)}
+ #factory .totals{min-width:142px}
+}
+@media(min-width:901px) and (max-width:1190px){
+ .headline .folio{letter-spacing:.04em;gap:6px}
+ .headline .folio em:after{display:none}
+ .headline{padding-right:5%;gap:13px}
+ .line-lesson{font-size:clamp(29px,3.05vw,37px)}
+ #factory .console{gap:17px}
+ #factory .readout{padding-left:14px}
+ #factory .totals div{gap:9px}
+ #factory .totals{min-width:126px}
+}
+@media(max-width:1000px) and (min-width:701px){
+ #factory .console{grid-template-columns:1fr 1fr .82fr .95fr;gap:13px 22px}
+ #factory .readout.totals{grid-column:1/3;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0;border:0}
+ #factory .log{grid-column:3/-1;gap:17px;justify-content:flex-end}
+}
+@media(max-width:900px){
+ #factory .headline{display:contents}
+ #factory .spotlight{display:grid;grid-template-columns:1fr auto;align-content:start;gap:13px;min-height:0}
+ .headline .folio{grid-column:1;grid-row:1;position:static}
+ #personal{grid-column:2;grid-row:1}
+ .line-lesson{grid-column:1/-1;grid-row:2;align-items:center;min-height:calc(2.2em + 54px);font-size:clamp(31px,5.1vw,44px)}
+ #factory .line-lesson h1{width:100%;text-align:center}
+ #factory .line-lesson #tip{text-align:center;max-width:62ch;margin-top:8px}
+ #factory .set{grid-row:3;grid-column:1/-1;margin-block:0}
+ .flow-trend{grid-column:1/-1;grid-row:4;display:grid;grid-template-columns:minmax(110px,.4fr) minmax(175px,1fr);align-items:center;gap:10px}
+ .flow-trend figcaption{flex-wrap:wrap;gap:3px 6px}
+ .flow-trend figcaption small{width:100%;margin-top:4px}
+ #flowPlot{height:auto;margin:0}
+}
+@media(max-width:700px){
+ #factory .console{grid-template-columns:1fr 1fr;gap:12px 24px;padding-block:12px}
+ #factory .readout{min-width:0}
+ #factory .readout.totals{grid-column:1/-1;display:flex;justify-content:space-between;gap:7px;border-top:1px solid var(--line);padding-top:8px}
+ #factory .totals output{font-size:17px}
+ #factory .totals div{gap:6px;font-size:12px}
+ #factory .log{grid-column:1/-1}
+ #factory .advice{gap:6px;grid-column:1/-1;grid-row:3;margin:0;justify-content:space-between}
+ #factory .advice #elapsed{margin-left:auto}
+ #factory .line-actions{gap:8px;grid-area:2/3;justify-content:space-between}
+ #factory .linetools{gap:2px 8px}
+ #factory #balance{margin-left:auto;min-height:36px}
+ #factory #lineStatus{font-size:12px}
+ #factory .readout small{font-size:11px}
+ .linetools{gap:4px 12px}
+ #factory #tracking{gap:8px}
+ #factory #trackInfo{font-size:12px}
+ #records th,#records td{font-size:11px;padding-inline:2px}
+}
+@media(max-width:600px){
+ #factory .spotlight{gap:8px}
+ .line-lesson{font-size:clamp(26px,7vw,35px);min-height:calc(3.13em + 53px)}
+ #factory .line-lesson #tip{font-size:12px;line-height:1.45;max-width:48ch}
+ .flow-trend{grid-template-columns:90px 1fr;gap:6px}
+ #flowPlot{height:auto}
+ .flow-trend figcaption{display:grid;gap:1px}
+ .flow-trend figcaption small,.flow-trend figcaption span{font-size:11px}
+ #factory .set{margin-top:-6px;margin-bottom:-4px}
+ #factory #model{aspect-ratio:1.73}
+ #factory #lens{inset:1.28% 0}
+}
+@media(max-width:410px){
+ .flow-trend{grid-template-columns:80px 1fr}
+ .flow-trend figcaption{font-size:12px}
+ #factory #flowPlot .tickLabels{font-size:14px}
+ .linetools{gap:3px 8px}
+}
+@media(min-width:701px) and (max-width:1000px){
+ #factory .linetools{column-gap:17px;row-gap:2px}
+ #factory .linetools button{font-size:12px}
+ #factory .linetools .advice{margin-left:0}
+ #factory .linetools .line-actions{margin-left:auto}
+ #factory .readout.totals div{gap:6px;font-size:12px}
+ #factory .log{gap:8px}
+}
+@media(max-width:900px){
+ .headline .folio{margin:0}
+ #factory .line-lesson h1{margin:0}
+}
+@media(max-width:700px){
+ #factory .linetools{display:grid;grid-template-columns:1fr 1fr auto}
+ #factory .linetools button,#factory #balance{font-size:clamp(10px,2.95vw,13px);min-height:34px}
+ #factory .line-actions{gap:3px}
+ #factory #restart{width:24px}
+ #factory .linetools #follow{white-space:normal;line-height:1.35;text-align:left}
+ #factory .linetools .advice{justify-content:flex-start}
+}
+@media(max-width:600px){
+ #factory .spotlight{padding-bottom:6px;gap:6px}
+ #factory .console{gap:9px 24px;padding-block:10px}
+ .line-lesson{min-height:calc(3.08em + 48px)}
+ #factory .readout.totals{padding-top:6px}
+ #factory #heat{margin:10px 0 5px}
+}
+@media(min-width:601px) and (max-width:900px){
+ #factory .flow-trend{max-width:580px;justify-self:center;grid-template-columns:144px auto;gap:24px}
+ #factory .flow-trend figcaption{align-self:center}
+}
+@media(max-width:360px){
+ #factory .totals div{font-size:11px;gap:4px}
+ #factory .totals output{font-size:15px}
+ .headline .folio{gap:6px;letter-spacing:.06em;font-size:9px}
+ #factory #personal{padding-inline:9px;font-size:11px}
+ #factory #personal .icon{width:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ #factory *,#factory *::before,#factory *::after{transition:none}
+}

@@ -9,7 +9,7 @@ function microFactory(step,ui){
  const rig=gpu?articulatedLine(surface):localFrames(surface);
  let visible=false,scale=1,finalTime=0,time=0,alert=0,focus=-1;
  const {PI,sin,cos,abs}=Math;
- const shots=[[.165,.51,2.12],[.371,.316,1.52],[.626,.44,2.13],[.887,.33,2.35]];
+ const shots=[[.165,.51,2.12],[.409,.426,1.34],[.62,.47,1.80],[.887,.33,2.35]];
  const buttons=[...document.querySelectorAll('#cameras button[data-view]')];
  function frameShot(i){
   focus=i;
@@ -166,13 +166,118 @@ function microFactory(step,ui){
  resize();requestAnimationFrame(clock);
  return c=>rig.color(c)
 }
+// Reconstruct the rolling rate from the same exit events as the live meter.
+// Nine minutes of history covers the six-minute plot plus its three-minute lookback.
+// At most 19 departures fit in that interval, well within the model's history.
+function throughputPlot(){
+ const trail=$('rateTrail'),area=$('rateArea'),dot=$('rateDot'),svg=$('flowPlot');
+ const windowTicks=Math.round(180/ProductionLine.step),span=windowTicks*2;
+ let owner,lastTick=-1,lastRate;
+ return a=>{
+  if(owner!==a){owner=a;lastTick=-1;lastRate=-1}
+  if(a.ticks===lastTick||lastRate===a.rate&&lastTick>=0&&a.ticks-lastTick<10)return;
+  const first=a.ticks-span,x=t=>(316-(a.ticks-t)*284/span).toFixed(2),y=n=>+(83-n*37/3).toFixed(3);
+  const changes=new Map();
+  let count=0;
+  for(let i=a.history.length-1;i>=0;i--){
+   const j=a.history[i];
+   if(j.state!=='Shipped')continue;
+   const t=j.events[j.events.length-1].t;
+   if(t+windowTicks<=first)continue;
+   if(t<=first)count++;else changes.set(t,(changes.get(t)||0)+1);
+   if(t+windowTicks<=a.ticks)changes.set(t+windowTicks,(changes.get(t+windowTicks)||0)-1)
+  }
+  const start=x(Math.max(0,first));
+  let line='M'+start+' '+y(count);
+  for(const t of [...changes.keys()].sort((p,q)=>p-q)){
+   const change=changes.get(t);
+   if(!change)continue;
+   count+=change;
+   line+='H'+x(t)+'V'+y(count)
+  }
+  line+='H316';
+  trail.setAttribute('d',line);
+  area.setAttribute('d',line+'V83H'+start+'Z');
+  if(lastRate!==a.rate){
+   dot.setAttribute('transform','translate(316 '+y(count)+')');
+   svg.setAttribute('aria-label','Throughput over the last six simulated minutes. Now '+a.rate+' units per hour, based on the last three minutes.')
+  }
+  lastRate=a.rate;lastTick=a.ticks
+ }
+}
+
+// Follow the operator's actual choices. Keep short handoffs from flashing new lessons.
+function lineCoach(){
+ const plot=throughputPlot(),panel=document.querySelector('.line-lesson');
+ let owner,settings,changedAt,backed=false,prior='',priorStatus='',atTarget;
+ function tell(stage,lead,focus,tail,tip,status,tone=''){
+  if(prior!==stage){
+   $('lineLead').textContent=lead;
+   $('lineFocus').textContent=focus;
+   $('lineTail').textContent=tail;
+   $('tip').textContent=tip;
+   panel.dataset.lesson=stage;
+   prior=stage
+  }
+  if(priorStatus!==status){
+   $('lineStatus').textContent=status;priorStatus=status
+  }
+  if(panel.dataset.tone!==tone)panel.dataset.tone=tone
+ }
+ return (a,paused)=>{
+  plot(a);
+  const key=[a.cut,a.inspect,+a.holdFeed,+a.holdQC].join('/');
+  if(owner!==a){
+   owner=a;backed=false;prior='';settings=null
+  }
+  if(settings!==key){
+   settings=key;changedAt=a.ticks;atTarget=null
+  }
+  if(a.full||a.stopped)backed=true;
+  else if(a.buffer.length<=2)backed=false;
+  const wip=a.loaded-a.shipped,downstream=a.packer||a.outlet.length;
+  if(a.rate!==120||a.cut!==120||a.inspect!==120||a.holdFeed||a.holdQC||backed)atTarget=null;
+  else if(atTarget===null)atTarget=a.ticks;
+  const stable=atTarget!==null&&(a.ticks-changedAt)*ProductionLine.step>=180&&(a.ticks-atTarget)*ProductionLine.step>=60;
+  const say=(stage,lead,focus,tip,status='Running',tone='',tail='')=>
+   tell(stage,lead,focus,tail,tip,paused?'Paused':status,tone);
+  if(a.holdQC){
+   if(!wip&&a.holdFeed)return say('both-off','The line is ','empty.','Resume feed and restart inspection to send a new part all the way through.','Feed and inspection off','alarm');
+   if(downstream)return say('last-box','Inspection is ','on hold.','Parts that already passed inspection can still ship. Watch the last cartons leave.','Inspection stopped','alarm');
+   if(a.rate)return say('lag','Why is the rate ','still above zero?','Each carton counts for three simulated minutes after it ships. Watch the rate fall as those shipments age out.','Inspection stopped','alarm');
+   if(a.stopped)return say('stopped','The whole line ','has stopped.','No cartons have shipped in three minutes. Restart inspection to free a buffer slot.','Line blocked','alarm');
+   return say('brake','Inspection is ','on hold.',a.holdFeed?'Restart inspection to let the remaining parts move through.':'Watch the five buffer slots. Once they fill, the arm must wait, then the cutter.','Inspection stopped','alarm')
+  }
+  if(a.holdFeed){
+   if(!wip)return say('empty','The line is ','clear.',a.cut===a.inspect?'Resume feed. Watch how long the next part takes to reach the exit.':'Match both stations at 120 units/hr, then resume feed.','Line empty');
+   if(!a.qc&&!a.buffer.length&&!a.cutter&&!a.inlet.length&&!a.robot)return say('finishing','Watch the ','last cartons.','The buffer is clear. A carton counts as shipped only when it crosses the exit.','Feed on hold');
+   return say('drain','Let inspection ','catch up.','No new blanks enter. Parts already cut still join the queue before the buffer drains.','Feed on hold')
+  }
+  if(a.cut===240&&a.inspect===120)return say('maxed','Both at full speed. ','Still a queue?','Cutting can make 240 units/hr. Inspection can pass only 120. Hold feed briefly, then match both at 120.',backed?'Backed up':'Running',backed?'alarm':'');
+  if(a.cut<a.inspect)return say('slower','Can inspection ','catch up?',backed?'Inspection can clear old work faster than the cutter replaces it. Watch the buffer shrink.':'The cutter now sets the pace. Raise cutting speed to match inspection.',backed?'Draining':'Running');
+  if(a.cut>a.inspect){
+   if(backed)return say('backlog','A full buffer ','blocks cutting.','The arm needs a free slot. Once the transfer belt fills, the cutter has to wait too. Try holding feed.','Backed up','alarm');
+   return say('faster','Faster cutting. ','More shipments?','Cutting outpaces inspection. Watch the queue grow and compare it with the shipping rate.')
+  }
+  if(backed)return say('residual','Equal speeds. ','Old queue.','Matching rates stops the queue growing. Hold feed briefly so inspection can work through the backlog.','Backed up','alarm');
+  if(a.cut===120){
+   if(stable)return say('target','Throughput has ','doubled.','The line now ships 120 units/hr, twice the starting rate. More cutting speed would only add work in process.','Balanced','success');
+   return say('matched','Two stations. ','One pace.','Both are set to 120 units/hr. Follow the cartons to the exit as the three-minute reading catches up.','Rates matched')
+  }
+  if(!a.shipped)return say('start','How soon will ','one part ship?','Track the next part. Only a sealed carton crossing the exit changes the shipping rate.','Starting up');
+  if(a.cut!==60)return say('even','The speeds ','match.','Compare the two settings with the actual shipping rate. How would you reach 120 units/hr?','Rates matched');
+  return say('intro','Can you ','double production','Speed up cutting and watch the queue before inspection. Do more boxes leave the line?','Running','',' without buying another machine?')
+ }
+}
+
 const factory=(()=>{
+ const coach=lineCoach();
  let entries=[],timer,prevKey='',prevRecord='',slow=false,initial=true;
  const journal=$('journal');
  const fmt=n=>String(n).padStart(2,'0');
  const stamp=t=>fmt(Math.floor(t/60))+':'+fmt(Math.floor(t%60));
  const ui={paused:false,track(id){ui.id=id;prevRecord='';update(0)},id:0,tags:false,
- pause(flag){ui.paused=flag;$('freeze').textContent=flag?'Resume':'Pause';$('freeze').setAttribute('aria-pressed',flag)}};
+ pause(flag){ui.paused=flag;$('freeze').textContent=flag?'Resume':'Pause';$('freeze').setAttribute('aria-pressed',flag);if(ui.line)coach(ui.line,flag)}};
  function tune(cut,inspect,warm=true){
    const a=ui.line=new ProductionLine(cut,inspect);
    if(warm)a.advance(386);
@@ -198,6 +303,7 @@ const factory=(()=>{
    a.advance(Math.min(.2,dt)*(slow?5:20));
    for(const [j,x] of prior)j.motion=Math.abs(j.x-x)
   }
+  coach(a,ui.paused);
   const level=a.buffer.length,gate=a.qc?Math.min(1088,a.qc.x-ProductionLine.spacing):1088;
   const waiting=level>0&&a.buffer[0].x>=gate-.01&&(gate===1088||a.holdQC);
   const key=[a.loaded,a.shipped,a.rate,a.holdFeed,a.holdQC,a.stopped,level,waiting,a.arm>0,slow].join('/');
@@ -212,6 +318,7 @@ const factory=(()=>{
   $('tracking').hidden=!ui.id;
   if(key===prevKey)return a;
   prevKey=key;
+  set('loaded',String(a.loaded));set('inLine',String(a.loaded-a.shipped));
   set('shipped',String(a.shipped));set('rate',String(a.rate));$('rate').classList.toggle('doubled',a.rate>=120);
   set('backlog',level+' / '+ProductionLine.capacity);
   set('condition',a.full?'Full':waiting?'Waiting':level?'Moving':'Clear');
@@ -220,15 +327,6 @@ const factory=(()=>{
   button('feed',a.holdFeed?'Resume feed':'Hold feed',a.holdFeed);
   button('halt',a.holdQC?'Start inspection':'Stop inspection',a.holdQC);
   button('pace',slow?'Normal speed':'Slow motion',slow);
-  set('tip',a.holdQC?(a.stopped?'Line blocked. Restart inspection to release the first waiting pallet.':'Inspection stopped. Watch the upstream buffer fill and the last cartons leave.'):
-   a.holdFeed?(a.live.length?'Feed held. Parts already on the line will finish.':'Line empty. Resume feed to start a new blank.'):
-   a.stopped?'Cutting blocked. The finished part stays on the fixture until a transfer slot opens.':
-   a.full?'Buffer full. The arm waits until the scanner frees a position.':
-   a.cut>a.inspect?'Inspection is slower than cutting. Reduce feed below inspection to clear a backlog.':
-   a.cut<a.inspect?'Inspection can now catch up. Watch the queue drain before matching speeds.':
-   a.cut===120?'Rates matched at 120. Hold the feed briefly to clear any earlier backlog.':
-   a.time<180?'Starting empty. Only cartons that leave the line count as shipped.':
-   'Raise cutting speed. Can a faster cutter alone increase shipments?');
   return a
  }
  $('heat').innerHTML='<i></i>'.repeat(ProductionLine.capacity);
@@ -250,7 +348,7 @@ const factory=(()=>{
  }
  function records(id){
   const a=ui.line;
-  $('records').innerHTML=entries.length?'<table><thead><tr><th>Time</th><th>Cut</th><th>QC</th><th>Buf.</th><th>Sent</th><th>/hr</th></tr></thead><tbody>'+entries.map(v=>'<tr>'+v.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<p>Use Log Trial to record settings, buffer occupancy and actual shipments.</p>';
+  $('records').innerHTML=entries.length?'<table><thead><tr><th>Time</th><th>Cut</th><th>QC</th><th>Buf.</th><th>WIP</th><th>Sent</th><th>/hr</th></tr></thead><tbody>'+entries.map(v=>'<tr>'+v.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<p>Use Log Trial to record settings, buffer occupancy and actual shipments.</p>';
   $('clear').hidden=!entries.length;
   $('serial').replaceChildren(...[...a.history].reverse().map(j=>new Option('#'+j.id+' · '+j.state,j.id)));
   if(a.history.some(j=>j.id===id))$('serial').value=id;
@@ -261,10 +359,12 @@ const factory=(()=>{
  $('watch').onclick=()=>{ui.track(+$('serial').value);journal.close()};
  $('save').onclick=()=>{
    const a=ui.line;
-   entries.push([stamp(a.time),a.holdFeed?'Held':a.cut,a.holdQC?'Off':a.inspect,a.buffer.length,a.shipped,a.rate]);set('trials',String(entries.length));
+   entries.push([stamp(a.time),a.holdFeed?'Held':a.cut,a.holdQC?'Off':a.inspect,a.buffer.length,a.loaded-a.shipped,a.shipped,a.rate]);set('trials',String(entries.length));
    set('message','Trial '+entries.length+' · '+a.shipped+' shipped · '+a.rate+' units/hr');clearTimeout(timer);timer=setTimeout(()=>set('message',''),2250)
  };
  $('book').onclick=()=>{records(ui.id);journal.showModal();journal.scrollTop=0};
+ // The embedded page can paint before Three.js has initialized the controls.
+ $('book').disabled=false;
  $('trackInfo').onclick=()=>{records(ui.id);journal.showModal();journal.scrollTop=Math.max(0,$('serial').offsetTop-152)};
  $('close').onclick=()=>journal.close();
  journal.onclick=e=>{if(e.clientX<journal.getBoundingClientRect().left)journal.close()};

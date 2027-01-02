@@ -14,11 +14,19 @@
  }
  window.addEventListener('scroll',progress,{passive:true});progress();
  
+ const watchFrame=$('watchFrame');
  const io=new IntersectionObserver(items=>items.forEach(e=>{
    if(e.isIntersecting)e.target.classList.add('revealed');
    e.target.playing=e.isIntersecting;
+   if(e.target.id==='horology'&&watchFrame&&watchFrame.contentWindow){
+     watchFrame.contentWindow.postMessage({watchActive:e.isIntersecting},'*');
+   }
  }),{threshold:.04});
- for(const el of document.querySelectorAll('.sky,.editorial,.atlas-heading,.promise,.metrics'))io.observe(el);
+ for(const el of document.querySelectorAll('.sky,.editorial,.atlas-heading,.promise,.metrics,#horology'))io.observe(el);
+ if(watchFrame)watchFrame.addEventListener('load',()=>{
+   const host=$('horology');
+   if(host&&watchFrame.contentWindow)watchFrame.contentWindow.postMessage({watchActive:!!host.playing},'*');
+ });
  const copy=$('copy'),mail=copy.previousElementSibling;
  copy.onclick=async()=>{
    const addr=mail.textContent.trim(),output=copy.nextElementSibling;
